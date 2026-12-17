@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyDay — Daily Tasks &amp; Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Special+Elite&family=Permanent+Marker&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/casefile.css" />
+  <script>
+    // Apply saved theme before paint to avoid flash
+    try {
+      document.documentElement.setAttribute("data-theme", localStorage.getItem("myday-theme") || "dark");
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="header-glow" aria-hidden="true"></div>
+    <svg class="constellation" aria-hidden="true" viewBox="0 0 420 140">
+      <g class="const-lines" stroke="rgba(147,160,189,0.35)" stroke-width="0.7">
+        <line x1="40" y1="90" x2="120" y2="40" />
+        <line x1="120" y1="40" x2="210" y2="70" />
+        <line x1="210" y1="70" x2="300" y2="30" />
+        <line x1="300" y1="30" x2="380" y2="80" />
+        <line x1="120" y1="40" x2="160" y2="110" />
+        <line x1="210" y1="70" x2="260" y2="115" />
+      </g>
+      <g class="const-dots" fill="#9db4e8">
+        <circle cx="40" cy="90" r="2.2" />
+        <circle cx="120" cy="40" r="2.8" />
+        <circle cx="210" cy="70" r="2.2" />
+        <circle cx="300" cy="30" r="2.6" />
+        <circle cx="380" cy="80" r="2.2" />
+        <circle cx="160" cy="110" r="1.8" />
+        <circle cx="260" cy="115" r="1.8" />
+      </g>
+    </svg>
+    <div class="brand">
+      <div class="brand-logo">✦</div>
+      <div>
+        <h1>MyDay</h1>
+        <p id="todayLabel" class="subtitle">—</p>
+      </div>
+    </div>
+    <div class="progress-ring-wrap" title="Today's completion">
+      <svg class="progress-ring" viewBox="0 0 64 64">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399" />
+            <stop offset="100%" stop-color="#4f8cff" />
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="32" cy="32" r="26" />
+        <circle class="ring-fg" id="ringFg" cx="32" cy="32" r="26" stroke="url(#ringGrad)" />
+      </svg>
+      <span class="ring-label" id="ringLabel">0%</span>
+    </div>
+    <div class="header-actions">
+      <button id="exportBtn" class="icon-btn" title="Export backup (myday-backup.json)" aria-label="Export backup">💾</button>
+      <button id="importBtn" class="icon-btn" title="Import backup" aria-label="Import backup">📂</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+      <button id="themeToggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">🌗</button>
+      <button id="muteToggle" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Infographic stats -->
+    <section class="stats" aria-label="Statistics">
+      <article class="stat-card" data-accent="blue">
+        <div class="stat-icon">📋</div>
+        <div class="stat-body">
+          <span class="stat-value" id="statTotal" data-count="0">0</span>
+          <span class="stat-label">Total tasks</span>
+        </div>
+        <svg class="stat-donut" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="donut-bg" cx="18" cy="18" r="15.9155" />
+          <circle class="donut-fg" id="donutTotal" cx="18" cy="18" r="15.9155" />
+        </svg>
+        <div class="stat-bar"><span id="barTotal"></span></div>
+      </article>
+      <article class="stat-card" data-accent="green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-body">
+          <span class="stat-value" id="statDone" data-count="0">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <svg class="stat-donut" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="donut-bg" cx="18" cy="18" r="15.9155" />
+          <circle class="donut-fg" id="donutDone" cx="18" cy="18" r="15.9155" />
+        </svg>
+        <div class="stat-bar"><span id="barDone"></span></div>
+      </article>
+      <article class="stat-card" data-accent="amber">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-body">
+          <span class="stat-value" id="statPending" data-count="0">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+        <svg class="stat-donut" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="donut-bg" cx="18" cy="18" r="15.9155" />
+          <circle class="donut-fg" id="donutPending" cx="18" cy="18" r="15.9155" />
+        </svg>
+        <div class="stat-bar"><span id="barPending"></span></div>
+      </article>
+      <article class="stat-card" data-accent="red">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-body">
+          <span class="stat-value" id="statStreak" data-count="0">0</span>
+          <span class="stat-label">Day streak</span>
+        </div>
+        <svg class="stat-donut" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="donut-bg" cx="18" cy="18" r="15.9155" />
+          <circle class="donut-fg" id="donutStreak" cx="18" cy="18" r="15.9155" />
+        </svg>
+        <div class="stat-bar"><span id="barStreak"></span></div>
+      </article>
+    </section>
+
+    <!-- Calendar -->
+    <section class="panel calendar-panel" data-fig="01" aria-label="Calendar">
+      <div class="panel-head">
+        <button class="nav-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="monthLabel">Month</h2>
+        <button class="nav-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+        <span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div class="days" id="calendarGrid"></div>
+    </section>
+
+    <!-- Tasks -->
+    <section class="panel tasks-panel hanging-card" data-fig="02" aria-label="Tasks">
+      <div class="rope-rig" aria-hidden="true">
+        <span class="pin pin-center"></span>
+      </div>
+      <div class="panel-head">
+        <h2 id="tasksTitle">Tasks</h2>
+        <span class="task-count" id="taskCount">0</span>
+      </div>
+      <form id="taskForm" class="task-form">
+        <input type="text" id="taskInput" placeholder="Add a new task…" autocomplete="off" required />
+        <select id="priorityInput" title="Priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <label class="repeat-label" title="Repeat daily">
+          <input type="checkbox" id="repeatInput" /> 🔁
+        </label>
+        <button type="submit" class="add-btn">＋</button>
+      </form>
+      <div class="task-tools">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search tasks…" autocomplete="off" />
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Filter tasks">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="pending">Pending</button>
+          <button type="button" class="chip" data-filter="done">Done</button>
+          <button type="button" class="chip" data-filter="high">High priority</button>
+        </div>
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+      <p class="empty-hint" id="emptyHint" hidden>No tasks for this day yet — add one above ✨</p>
+    </section>
+
+    <!-- Yearly heatmap -->
+    <section class="panel heatmap-panel" data-fig="03" aria-label="Yearly heatmap">
+      <div class="panel-head">
+        <button class="collapse-btn" id="heatmapToggle" aria-expanded="true" aria-label="Collapse heatmap">▾</button>
+        <h2>📅 Yearly heatmap</h2>
+        <span class="task-count" id="heatmapYear">—</span>
+      </div>
+      <div class="heatmap-wrap" id="heatmapWrap">
+        <div class="heatmap" id="heatmapGrid"></div>
+        <div class="heatmap-tip" id="heatmapTip" hidden></div>
+      </div>
+    </section>
+
+    <!-- 3D progress view -->
+    <section class="panel three-panel" id="threeSection" data-fig="04" aria-label="Progress 3D" hidden>
+      <div class="panel-head">
+        <h2>🧊 Progress 3D — last 14 days</h2>
+      </div>
+      <div id="threeContainer" class="three-container"></div>
+    </section>
+  </main>
+
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

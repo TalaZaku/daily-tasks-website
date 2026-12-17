@@ -1,0 +1,715 @@
+/* ==========================================================================
+   casefile.css — "Case File / Wireframe Collage" identity for MyDay
+   Vox-style print-collage documentary aesthetic.
+   OVERRIDE LAYER: load AFTER css/style.css. Theme-agnostic: defines its own
+   paper look regardless of the base dark/light theme.
+   Palette: cool slate greys, ink black rgb(24,24,28), highlighter yellow
+   rgb(236,214,40), blood red rgb(178,24,30) as the ONLY accent.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Special+Elite&family=Permanent+Marker&family=Caveat:wght@500;700&display=swap');
+
+:root {
+  --cf-ink: rgb(24, 24, 28);
+  --cf-yellow: rgb(236, 214, 40);
+  --cf-red: rgb(178, 24, 30);
+  --cf-paper: #f4f1e8;
+  --cf-paper-2: #ece8dc;
+  --cf-wall: #b9bcc2;
+  --cf-wall-dark: #9a9ea6;
+  --cf-slate: #6b7280;
+  --cf-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --cf-type: 'Special Elite', 'Courier New', monospace;
+  --cf-marker: 'Permanent Marker', 'Comic Sans MS', cursive;
+  --cf-hand: 'Caveat', 'Segoe Script', cursive;
+}
+
+/* --------------------------------------------------------------------------
+   1. The wall: cool grey paper + fibres + dust + one drifting light beam
+   -------------------------------------------------------------------------- */
+
+html, body { background: var(--cf-wall); }
+
+body {
+  color: var(--cf-ink);
+  font-family: var(--cf-serif);
+  position: relative;
+  background:
+    /* dust specks */
+    radial-gradient(rgba(24,24,28,0.05) 1px, transparent 1.4px),
+    radial-gradient(rgba(24,24,28,0.04) 1px, transparent 1.2px),
+    /* paper fibres: fine cross-hatch weave */
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(24,24,28,0.03) 0 1px, transparent 1px 4px),
+    /* broad crease shading */
+    linear-gradient(112deg, transparent 46%, rgba(24,24,28,0.05) 47%, transparent 48.5%),
+    linear-gradient(23deg, transparent 68%, rgba(255,255,255,0.06) 69%, transparent 70.5%),
+    /* cool slate wall with soft vignette */
+    radial-gradient(120% 90% at 50% 30%, #c3c6cc 0%, var(--cf-wall) 55%, var(--cf-wall-dark) 100%);
+  background-size: 173px 173px, 251px 251px, auto, auto, auto, auto, auto;
+  background-attachment: fixed;
+}
+
+/* One wide soft diagonal light beam, drifting slowly */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20% -30%;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 253, 240, 0.10) 46%,
+    rgba(255, 253, 240, 0.22) 52%,
+    rgba(255, 253, 240, 0.10) 58%,
+    transparent 66%
+  );
+  animation: cf-beam-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes cf-beam-drift {
+  from { transform: translateX(-6%) skewX(0deg); opacity: 0.85; }
+  to   { transform: translateX(6%)  skewX(-2deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; transform: translateX(0); }
+  .stat-card, .panel, .task-item, .priority-tag, .task-priority, .nav-btn, .add-btn {
+    transition: none;
+  }
+}
+
+/* Kill the base theme's glowing orbs — the wall replaces them */
+.bg-orbs, .orb { display: none !important; }
+.header-glow { display: none !important; }
+.constellation { display: none !important; }
+
+/* Keep real content above the beam */
+.topbar, .layout { position: relative; z-index: 1; }
+
+/* --------------------------------------------------------------------------
+   2. Topbar: masthead strip
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  background: var(--cf-paper-2);
+  border-bottom: 3px solid var(--cf-ink);
+  box-shadow: 0 4px 0 rgba(24,24,28,0.15), 0 10px 24px rgba(24,24,28,0.18);
+  color: var(--cf-ink);
+}
+
+.brand h1 {
+  font-family: var(--cf-serif);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--cf-ink);
+  text-transform: uppercase;
+}
+
+.brand-logo {
+  background: var(--cf-ink);
+  color: var(--cf-yellow);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 rgba(24,24,28,0.25);
+  transform: rotate(-3deg);
+}
+
+.subtitle {
+  font-family: var(--cf-type);
+  color: var(--cf-slate);
+  letter-spacing: 0.04em;
+}
+
+/* Progress ring: red marker ring on paper */
+.progress-ring-wrap {
+  background: var(--cf-paper);
+  border: 2px solid var(--cf-ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 rgba(24,24,28,0.2);
+}
+.ring-bg { stroke: rgba(24,24,28,0.15); }
+.ring-fg { stroke: var(--cf-red) !important; }
+.progress-ring-wrap.incomplete .ring-fg { stroke: var(--cf-red) !important; }
+.ring-label {
+  font-family: var(--cf-type);
+  color: var(--cf-ink);
+}
+
+/* --------------------------------------------------------------------------
+   3. Panels: off-white paper cards, rotated, taped, torn edge, FIG. card
+   -------------------------------------------------------------------------- */
+
+.panel {
+  position: relative;
+  background:
+    /* fibre noise */
+    repeating-linear-gradient(0deg, rgba(24,24,28,0.02) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 4px),
+    radial-gradient(rgba(24,24,28,0.03) 1px, transparent 1.3px),
+    linear-gradient(160deg, var(--cf-paper) 0%, var(--cf-paper-2) 100%);
+  background-size: auto, auto, 149px 149px, auto;
+  border: 1px solid rgba(24,24,28,0.25);
+  border-radius: 2px;
+  color: var(--cf-ink);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.6) inset,
+    4px 6px 14px rgba(24,24,28,0.22),
+    1px 2px 3px rgba(24,24,28,0.15);
+}
+
+/* Alternating slight rotations — pinned paper, never perfectly straight */
+.panel.calendar-panel { transform: rotate(-0.4deg); }
+.panel.tasks-panel    { transform: rotate(0.5deg); }
+
+/* Torn / scissor edge on the bottom of each panel */
+.panel::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -7px;
+  height: 8px;
+  pointer-events: none;
+  background: var(--cf-paper-2);
+  clip-path: polygon(
+    0 0, 100% 0, 100% 40%,
+    96% 90%, 91% 30%, 86% 80%, 80% 25%, 74% 85%, 68% 35%,
+    62% 90%, 56% 30%, 50% 80%, 44% 25%, 38% 85%, 32% 35%,
+    26% 90%, 20% 30%, 14% 80%, 8% 25%, 4% 85%, 0 40%
+  );
+  filter: drop-shadow(1px 2px 2px rgba(24,24,28,0.18));
+}
+
+/* Tape strips at panel corners */
+.panel > .panel-head::before,
+.panel > .panel-head::after {
+  content: "";
+  position: absolute;
+  width: 74px;
+  height: 22px;
+  background: linear-gradient(100deg,
+    rgba(236, 214, 40, 0.35),
+    rgba(236, 214, 40, 0.55) 45%,
+    rgba(236, 214, 40, 0.35));
+  border-left: 1px dashed rgba(24,24,28,0.15);
+  border-right: 1px dashed rgba(24,24,28,0.15);
+  box-shadow: 0 1px 3px rgba(24,24,28,0.18);
+  pointer-events: none;
+  z-index: 3;
+}
+.panel > .panel-head::before { top: -12px; left: 18px;  transform: rotate(-6deg); }
+.panel > .panel-head::after  { top: -12px; right: 18px; transform: rotate(5deg); }
+
+/* FIG. 0n corner card — fixed labels per panel via nth-of-type */
+.panel { counter-reset: cf-fig; }
+.panel::after {
+  content: "FIG. " counter(cf-fig, decimal-leading-zero);
+  counter-increment: cf-fig;
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  font-family: var(--cf-type);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #f4f1e8;
+  background: var(--cf-ink);
+  padding: 3px 10px;
+  box-shadow: 2px 2px 0 rgba(24,24,28,0.25);
+  z-index: 4;
+}
+/* data-fig attribute wins when the integrator sets one */
+.panel[data-fig]::after { content: "FIG. " attr(data-fig); }
+/* Fallback fixed labels if counters are unsupported in an engine */
+@supports not (counter-reset: x) {
+  .panel.calendar-panel::after { content: "FIG. 01"; }
+  .panel.tasks-panel::after    { content: "FIG. 02"; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Headings: Playfair + yellow highlighter sweep behind panel titles
+   -------------------------------------------------------------------------- */
+
+h1, h2 {
+  font-family: var(--cf-serif);
+  font-weight: 800;
+  color: var(--cf-ink);
+}
+
+.panel-head h2 {
+  font-family: var(--cf-serif);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: linear-gradient(100deg,
+    transparent 2%,
+    rgba(236, 214, 40, 0.75) 6%,
+    rgba(236, 214, 40, 0.75) 94%,
+    transparent 98%);
+  background-size: 100% 55%;
+  background-position: 0 78%;
+  background-repeat: no-repeat;
+  padding: 0 6px;
+  display: inline-block;
+  transform: rotate(-0.5deg);
+}
+
+/* --------------------------------------------------------------------------
+   5. Stat cards: ransom-note numbers, typed evidence-tag icons
+   -------------------------------------------------------------------------- */
+
+.stats { gap: 16px; }
+
+.stat-card {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(24,24,28,0.02) 0 1px, transparent 1px 3px),
+    linear-gradient(155deg, var(--cf-paper) 0%, var(--cf-paper-2) 100%);
+  border: 1px solid rgba(24,24,28,0.25);
+  border-radius: 2px;
+  color: var(--cf-ink);
+  box-shadow: 3px 4px 10px rgba(24,24,28,0.2), 1px 1px 2px rgba(24,24,28,0.12);
+}
+
+/* Ransom-note: each card lands at a slightly different angle */
+.stat-card:nth-of-type(1) { transform: rotate(-0.6deg); }
+.stat-card:nth-of-type(2) { transform: rotate(0.4deg); }
+.stat-card:nth-of-type(3) { transform: rotate(-0.3deg); }
+.stat-card:nth-of-type(4) { transform: rotate(0.7deg); }
+
+.stat-card:hover { transform: rotate(0deg) translateY(-2px); }
+
+.stat-value {
+  font-family: var(--cf-serif);
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 0.01em;
+  color: var(--cf-ink);
+}
+/* The streak card is the "loss/risk" beat — red ransom number */
+.stat-card[data-accent="red"] .stat-value { color: var(--cf-red); }
+
+.stat-label {
+  font-family: var(--cf-type);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cf-slate);
+}
+
+/* Stat icons framed as typed black evidence tags */
+.stat-icon {
+  font-family: var(--cf-type);
+  background: var(--cf-ink);
+  color: #f4f1e8 !important;
+  border-radius: 1px;
+  padding: 4px 7px;
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 2px 2px 0 rgba(24,24,28,0.3);
+  transform: rotate(-2deg);
+  border: 1px solid rgba(244,241,232,0.25);
+}
+
+/* Stat bars: ink tracks, red/yellow fills */
+.stat-bar { background: rgba(24,24,28,0.12); border-radius: 1px; }
+.stat-card[data-accent="blue"]  .stat-bar span { background: var(--cf-ink); }
+.stat-card[data-accent="green"] .stat-bar span { background: var(--cf-ink); }
+.stat-card[data-accent="amber"] .stat-bar span { background: var(--cf-yellow); }
+.stat-card[data-accent="red"]   .stat-bar span { background: var(--cf-red); }
+
+/* Donuts: recolor to the case-file palette */
+.donut-bg { stroke: rgba(24,24,28,0.12); }
+.stat-card[data-accent="blue"]  .donut-fg { stroke: var(--cf-ink); }
+.stat-card[data-accent="green"] .donut-fg { stroke: var(--cf-ink); }
+.stat-card[data-accent="amber"] .donut-fg { stroke: rgb(190, 172, 20); }
+.stat-card[data-accent="red"]   .donut-fg { stroke: var(--cf-red); }
+
+/* --------------------------------------------------------------------------
+   6. Buttons: ink-black typed tags, marker-red underline on hover
+   -------------------------------------------------------------------------- */
+
+.nav-btn,
+.add-btn {
+  font-family: var(--cf-type);
+  background: var(--cf-ink);
+  color: #f4f1e8;
+  border: 1px solid rgba(244,241,232,0.2);
+  border-radius: 1px;
+  box-shadow: 2px 3px 0 rgba(24,24,28,0.3);
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-btn:hover,
+.add-btn:hover {
+  background: var(--cf-ink);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 2px 4px 0 rgba(24,24,28,0.35);
+}
+
+/* Marker-red underline draws in on hover */
+.nav-btn::after,
+.add-btn::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 3px;
+  height: 3px;
+  background: var(--cf-red);
+  border-radius: 40% 60% 55% 45% / 70% 40% 60% 30%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+.nav-btn:hover::after,
+.add-btn:hover::after { transform: scaleX(1); }
+
+/* --------------------------------------------------------------------------
+   7. Calendar: paper squares, red marker circle on today, highlighter on selected
+   -------------------------------------------------------------------------- */
+
+.weekdays span {
+  font-family: var(--cf-type);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cf-slate);
+}
+
+.day-cell {
+  font-family: var(--cf-serif);
+  font-weight: 700;
+  background: var(--cf-paper);
+  color: var(--cf-ink);
+  border: 1px solid rgba(24,24,28,0.22);
+  border-radius: 1px;
+  box-shadow: 1px 2px 4px rgba(24,24,28,0.14);
+  position: relative;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.day-cell:hover {
+  background: var(--cf-paper);
+  color: var(--cf-ink);
+  transform: translateY(-1px) rotate(-0.5deg);
+  box-shadow: 2px 3px 6px rgba(24,24,28,0.2);
+}
+.day-cell.empty {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.day-cell.other-month { opacity: 0.35; }
+
+/* Today: rough red marker circle (irregular border-radius ring) */
+.day-cell.today {
+  border-color: transparent;
+  box-shadow: none;
+  background: var(--cf-paper);
+}
+.day-cell.today::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 3px solid var(--cf-red);
+  border-radius: 48% 52% 46% 54% / 55% 45% 58% 42%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+/* Selected: yellow highlighter sweep */
+.day-cell.selected {
+  background: linear-gradient(100deg,
+    rgba(236, 214, 40, 0.35) 0%,
+    rgba(236, 214, 40, 0.7) 50%,
+    rgba(236, 214, 40, 0.35) 100%);
+  border-color: rgba(24,24,28,0.35);
+  color: var(--cf-ink);
+}
+.day-cell.selected.today { border-color: transparent; }
+/* Suppress the base theme's white selected marker */
+.day-cell.selected::after { content: none; }
+
+/* Day dots: ink + red instead of green/amber */
+.day-dot.done    { background: var(--cf-ink); }
+.day-dot.pending { background: var(--cf-red); }
+.day-cell.selected .day-dot.done    { background: var(--cf-ink); }
+.day-cell.selected .day-dot.pending { background: var(--cf-red); }
+
+/* --------------------------------------------------------------------------
+   8. Task form: typed input on paper
+   -------------------------------------------------------------------------- */
+
+.task-form input[type="text"] {
+  font-family: var(--cf-type);
+  background: rgba(255,255,255,0.55);
+  color: var(--cf-ink);
+  border: 1px dashed rgba(24,24,28,0.4);
+  border-radius: 1px;
+}
+.task-form input[type="text"]::placeholder { color: rgba(24,24,28,0.45); }
+.task-form input[type="text"]:focus {
+  outline: none;
+  border-color: var(--cf-red);
+  background: rgba(255,255,255,0.75);
+  box-shadow: 2px 2px 0 rgba(24,24,28,0.15);
+}
+
+.task-form select {
+  font-family: var(--cf-type);
+  background: var(--cf-paper);
+  color: var(--cf-ink);
+  border: 1px solid rgba(24,24,28,0.35);
+  border-radius: 1px;
+}
+
+.task-count {
+  font-family: var(--cf-type);
+  background: var(--cf-ink);
+  color: #f4f1e8;
+  border-radius: 1px;
+  padding: 2px 8px;
+  box-shadow: 2px 2px 0 rgba(24,24,28,0.25);
+  transform: rotate(2deg);
+}
+
+/* --------------------------------------------------------------------------
+   9. Task items: paper strips, marker circle + strikethrough when done
+   -------------------------------------------------------------------------- */
+
+.task-item {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(24,24,28,0.015) 0 1px, transparent 1px 3px),
+    linear-gradient(170deg, rgba(255,255,255,0.6), rgba(236,232,220,0.6));
+  border: 1px solid rgba(24,24,28,0.2);
+  border-left: 4px solid var(--cf-ink);
+  border-radius: 1px;
+  color: var(--cf-ink);
+  box-shadow: 1px 2px 5px rgba(24,24,28,0.14);
+}
+.task-item:nth-of-type(odd)  { transform: rotate(-0.3deg); }
+.task-item:nth-of-type(even) { transform: rotate(0.3deg); }
+.task-item:hover {
+  background: linear-gradient(170deg, rgba(255,255,255,0.75), rgba(236,232,220,0.75));
+  transform: rotate(0deg);
+}
+
+.task-check {
+  border: 2px solid var(--cf-ink);
+  border-radius: 2px;
+  background: rgba(255,255,255,0.6);
+}
+.task-item.done .task-check {
+  background: var(--cf-ink);
+  border-color: var(--cf-ink);
+  color: var(--cf-yellow);
+}
+
+.task-text {
+  font-family: var(--cf-serif);
+  color: var(--cf-ink);
+  position: relative;
+}
+
+/* Done: thick red marker strikethrough drawn like ink */
+.task-item.done .task-text {
+  color: rgba(24,24,28,0.55);
+  background: linear-gradient(93deg,
+    transparent 0%,
+    var(--cf-red) 3%,
+    var(--cf-red) 97%,
+    transparent 100%);
+  background-size: 100% 3px;
+  background-position: 0 55%;
+  background-repeat: no-repeat;
+}
+
+/* Done: red felt-marker circle appears around the check */
+.task-item.done .task-check::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 3px solid var(--cf-red);
+  border-radius: 52% 48% 55% 45% / 45% 58% 42% 55%;
+  transform: rotate(-6deg);
+  pointer-events: none;
+  animation: cf-circle-in 0.25s ease-out;
+}
+.task-check { position: relative; }
+
+@keyframes cf-circle-in {
+  from { transform: rotate(-6deg) scale(1.4); opacity: 0; }
+  to   { transform: rotate(-6deg) scale(1);   opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-item.done .task-check::after { animation: none; }
+}
+
+.task-item.done-flash {
+  background: linear-gradient(170deg, rgba(236,214,40,0.35), rgba(236,214,40,0.2));
+}
+
+/* --------------------------------------------------------------------------
+   10. Priority tags: yellow paper tags, typewriter font, red underline on high
+   -------------------------------------------------------------------------- */
+
+.task-priority,
+.priority-tag {
+  font-family: var(--cf-type);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--cf-yellow);
+  color: var(--cf-ink);
+  border: 1px solid rgba(24,24,28,0.3);
+  border-radius: 1px;
+  padding: 2px 8px;
+  box-shadow: 1px 2px 3px rgba(24,24,28,0.2);
+  transform: rotate(-2deg);
+  position: relative;
+}
+.task-priority:nth-of-type(even),
+.priority-tag:nth-of-type(even) { transform: rotate(1.5deg); }
+
+.task-priority.low { background: var(--cf-yellow); color: var(--cf-ink); }
+.task-priority.medium { background: var(--cf-yellow); color: var(--cf-ink); }
+
+/* High priority: red marker underline drawn beneath the tag */
+.task-priority.high,
+.priority-tag.high {
+  background: var(--cf-yellow);
+  color: var(--cf-red);
+}
+.task-priority.high::after,
+.priority-tag.high::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -3px;
+  height: 3px;
+  background: var(--cf-red);
+  border-radius: 45% 55% 60% 40% / 65% 35% 60% 40%;
+  transform: rotate(-1deg);
+}
+
+/* Delete button: quiet ink, red on hover */
+.task-delete {
+  font-family: var(--cf-type);
+  color: rgba(24,24,28,0.5);
+  background: transparent;
+  border: none;
+}
+.task-delete:hover {
+  color: var(--cf-red);
+  background: rgba(178,24,30,0.08);
+}
+
+/* --------------------------------------------------------------------------
+   11. Empty hint: handwritten note
+   -------------------------------------------------------------------------- */
+
+.empty-hint {
+  font-family: var(--cf-hand);
+  font-size: 18px;
+  color: var(--cf-slate);
+  transform: rotate(-1deg);
+}
+
+/* --------------------------------------------------------------------------
+   12. Scrollbars & selection: keep the paper feel
+   -------------------------------------------------------------------------- */
+
+::selection {
+  background: var(--cf-yellow);
+  color: var(--cf-ink);
+}
+
+/* --------------------------------------------------------------------------
+   12. Hanging "Today" card: wall-fixed pins, taut ropes, pendulum card
+   -------------------------------------------------------------------------- */
+.hanging-card {
+  margin-top: 64px; /* room for the rope rig above the card */
+}
+
+/* Rig lives OUTSIDE the card's transform: pins never move */
+.rope-rig {
+  position: absolute;
+  top: -64px;
+  left: 0;
+  right: 0;
+  height: 64px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Pushpin fixed to the wall — the single swing pivot, centered */
+.pin {
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0555c, var(--cf-red, #b2181e) 60%, #7d0f14);
+  box-shadow:
+    0 3px 4px rgba(24, 24, 28, 0.45),
+    inset -2px -2px 3px rgba(0, 0, 0, 0.3);
+}
+.pin::after { /* pin needle glint */
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+.pin-center { left: 50%; margin-left: -11px; }
+
+/* Ropes: drawn by JS as SVG lines from pin to card corner (stay taut) */
+.rope-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rope-svg line {
+  stroke: #8a6a3b;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.rope-svg line.rope-inner {
+  stroke: #b08d57;
+  stroke-width: 2;
+  stroke-dasharray: 6 5; /* twisted-strand highlight */
+}
+
+/* The card itself swings from a pivot midway between the pins */
+.hanging-card {
+  transform-origin: 50% -64px;
+}
+
+/* Idle: barely-there sway so the card feels alive */
+.hanging-card {
+  animation: cf-hang-idle 5.5s ease-in-out infinite alternate;
+}
+@keyframes cf-hang-idle {
+  from { rotate: -0.4deg; }
+  to   { rotate: 0.4deg; }
+}
+
+/* Hover: JS-driven pendulum swing takes over (class toggled in app.js) */
+.hanging-card.swinging {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanging-card { animation: none; }
+}
